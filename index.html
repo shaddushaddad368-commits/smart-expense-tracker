@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,85 +6,107 @@
 <title>Smart Expense Tracker</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202938;padding:20px}
-main{max-width:850px;margin:auto}
-header{background:#172b4d;color:white;padding:25px;border-radius:14px}
-h1{margin:0 0 8px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
-.card,section{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0000000c}
-.amount{font-size:25px;font-weight:bold;margin-top:10px}
-form{display:grid;gap:12px}
-input,select,button{padding:12px;border:1px solid #d5dbe5;border-radius:8px;font-size:15px}
-button{background:#2458c5;color:white;border:0;cursor:pointer}
-ul{padding:0;list-style:none}
-li{padding:12px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px}
-small{color:#667085}
+body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;padding:20px;color:#222}
+.container{max-width:650px;margin:auto}
+h1{text-align:center}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:white;padding:15px;border-radius:12px;text-align:center}
+.card strong{display:block;margin-top:8px;font-size:18px}
+.income{color:green}.expense{color:#d33}
+form,.transactions{background:white;padding:18px;border-radius:12px;margin-top:18px}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{background:#2457d6;color:white;border:0;font-weight:bold;cursor:pointer}
+li{list-style:none;border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;gap:10px}
+.delete{background:#d33;width:auto;padding:7px 10px}
+small{color:#777}
+@media(max-width:450px){body{padding:12px}.cards{gap:6px}.card{padding:10px}.card strong{font-size:15px}}
 </style>
 </head>
 <body>
-<main>
-<header>
+<div class="container">
 <h1>Smart Expense Tracker</h1>
-<p>Manage your money. Understand your spending.</p>
-</header>
 <div class="cards">
-<div class="card">Total Income<div class="amount" id="income">SAR 0.00</div></div>
-<div class="card">Total Expenses<div class="amount" id="expenses">SAR 0.00</div></div>
-<div class="card">Balance<div class="amount" id="balance">SAR 0.00</div></div>
+<div class="card">Income<strong class="income" id="income">SAR 0.00</strong></div>
+<div class="card">Expenses<strong class="expense" id="expenses">SAR 0.00</strong></div>
+<div class="card">Balance<strong id="balance">SAR 0.00</strong></div>
 </div>
-<section>
-<h2>Add a transaction</h2>
+
 <form id="form">
+<h3>Add Transaction</h3>
 <input id="description" placeholder="Description" required>
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (SAR)" required>
-<select id="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+<select id="type">
+<option value="expense">Expense</option>
+<option value="income">Income</option>
+</select>
 <select id="category">
-<option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Rent</option><option>Salary</option><option>Other</option>
+<option>Food</option><option>Transport</option><option>Shopping</option>
+<option>Bills</option><option>Salary</option><option>Other</option>
 </select>
 <input id="date" type="date" required>
-<button>Add transaction</button>
+<button type="submit">Add Transaction</button>
 </form>
-</section>
-<section style="margin-top:20px">
-<h2>Recent transactions</h2>
-<ul id="list"><li>No transactions yet.</li></ul>
-</section>
-</main>
+
+<div class="transactions">
+<h3>Transaction History</h3>
+<ul id="list"></ul>
+</div>
+<p><small>Your entries are saved in this browser on this device. They are not uploaded to a server.</small></p>
+</div>
+
 <script>
-const transactions=[];
-const sar=n=>'SAR '+n.toFixed(2);
-function render(){
- const income=transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
- const expenses=transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
- document.getElementById('income').textContent=sar(income);
- document.getElementById('expenses').textContent=sar(expenses);
- document.getElementById('balance').textContent=sar(income-expenses);
- const list=document.getElementById('list');
- list.replaceChildren();
- if(!transactions.length){list.textContent='No transactions yet.';return;}
- transactions.slice().reverse().forEach(t=>{
-  const li=document.createElement('li');
-  const info=document.createElement('span');
-  const value=document.createElement('strong');
-  info.textContent=t.description+' · '+t.category+' · '+t.date;
-  value.textContent=(t.type==='income'?'+':'-')+sar(t.amount);
-  li.append(info,value);list.append(li);
- });
+let transactions = JSON.parse(localStorage.getItem("expenseTrackerData") || "[]");
+
+const form = document.getElementById("form");
+const dateInput = document.getElementById("date");
+dateInput.value = new Date().toISOString().slice(0,10);
+
+function save(){
+ localStorage.setItem("expenseTrackerData", JSON.stringify(transactions));
+ render();
 }
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-document.getElementById('form').addEventListener('submit',e=>{
+
+function render(){
+ let income = 0, expenses = 0;
+ const list = document.getElementById("list");
+ list.innerHTML = "";
+
+ transactions.forEach((t,index)=>{
+  if(t.type === "income") income += t.amount;
+  else expenses += t.amount;
+
+  const li = document.createElement("li");
+  const info = document.createElement("span");
+  info.textContent = `${t.description} · ${t.category} · ${t.date} — SAR ${t.amount.toFixed(2)}`;
+  const del = document.createElement("button");
+  del.textContent = "Delete";
+  del.className = "delete";
+  del.type = "button";
+  del.onclick = ()=>{transactions.splice(index,1);save();};
+  li.append(info,del);
+  list.appendChild(li);
+ });
+
+ document.getElementById("income").textContent = "SAR " + income.toFixed(2);
+ document.getElementById("expenses").textContent = "SAR " + expenses.toFixed(2);
+ document.getElementById("balance").textContent = "SAR " + (income-expenses).toFixed(2);
+}
+
+form.addEventListener("submit",function(e){
  e.preventDefault();
  transactions.push({
-  description:document.getElementById('description').value.trim(),
-  amount:Number(document.getElementById('amount').value),
-  type:document.getElementById('type').value,
-  category:document.getElementById('category').value,
-  date:document.getElementById('date').value
+  description:document.getElementById("description").value.trim(),
+  amount:Number(document.getElementById("amount").value),
+  type:document.getElementById("type").value,
+  category:document.getElementById("category").value,
+  date:dateInput.value
  });
- e.target.reset();
- document.getElementById('date').value=new Date().toISOString().slice(0,10);
- render();
+ save();
+ form.reset();
+ dateInput.value = new Date().toISOString().slice(0,10);
 });
+
+render();
 </script>
 </body>
 </html>
