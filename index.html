@@ -118,6 +118,12 @@ const currentMonth = today.slice(0,7);
 let transactions = [];
 let budgets = {};
 let editingId = null;
+ transactions = transactions.map((t, index) => ({
+ ...t,
+ id: t.id || `legacy-${Date.now()}-${index}`
+}));
+
+localStorage.setItem("expenseTrackerData", JSON.stringify(transactions));
 
 try {
  transactions = JSON.parse(localStorage.getItem("expenseTrackerData") || "[]");
