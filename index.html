@@ -388,5 +388,70 @@ $("backupButton").onclick = ()=>{
 
 render();
 </script>
+ 
+<div style="margin-top:15px;">
+  <label for="restoreBackup">Restore JSON Backup:</label>
+  <input type="file" id="restoreBackup" accept=".json,application/json">
+</div>
+
+<script>
+document.getElementById("restoreBackup").addEventListener("change", function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      let transactions;
+      let budgets;
+
+      if (Array.isArray(data)) {
+        transactions = data;
+      } else if (data && typeof data === "object") {
+        transactions = data.transactions || data.expenses;
+        budgets = data.budgets;
+      }
+
+      if (!Array.isArray(transactions)) {
+        throw new Error("Invalid backup format");
+      }
+
+      if (!confirm("This will replace your current transactions. Continue?")) {
+        return;
+      }
+
+      transactions = transactions.map((t, index) => ({
+        ...t,
+        id: t.id || `restored-${Date.now()}-${index}`
+      }));
+
+      localStorage.setItem(
+        "expenseTrackerData",
+        JSON.stringify(transactions)
+      );
+
+      if (budgets && typeof budgets === "object") {
+        localStorage.setItem(
+          "expenseTrackerBudgets",
+          JSON.stringify(budgets)
+        );
+      }
+
+      alert("Backup restored successfully!");
+      location.reload();
+
+    } catch (error) {
+      alert("Could not restore this backup. Please select a valid JSON backup.");
+    }
+  };
+
+  reader.readAsText(file);
+  event.target.value = "";
+});
+</script>
+
 </body>
 </html>
