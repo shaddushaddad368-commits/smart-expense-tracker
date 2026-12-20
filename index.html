@@ -1,513 +1,1268 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3f5f9">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#152e35">
+<meta name="description" content="A private, local-first expense tracker for monthly finances, budgets and backups.">
 <title>Smart Expense Tracker</title>
 <style>
+:root{color-scheme:light;--ink:#172e37;--muted:#60727b;--bg:#f4f7f7;--paper:#fff;--line:#dce5e5;--accent:#087e72;--accent-dark:#096359;--soft:#e2f4ef;--red:#a63b36;--red-bg:#fff0ec;--amber:#885300;--amber-bg:#fff4d8;--shadow:0 5px 18px #173f4410;--r:16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;color:#202938;font-family:Arial,sans-serif;padding:16px}
-main{max-width:850px;margin:auto}
-h1{text-align:center;margin:12px}
-h2{font-size:18px}
-.panel,.stat{background:white;border-radius:13px;padding:16px;margin:13px 0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat{text-align:center;margin:0;padding:14px 5px}
-.stat strong{display:block;font-size:17px;margin-top:9px}
-.green{color:#16834a}.red{color:#c43c3c}
-input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #dce1e8;border-radius:8px;font-size:15px}
-button{background:#2457d6;color:white;border:0;font-weight:bold;cursor:pointer}
-.secondary{background:#e8eefc;color:#2457d6}
-.danger{background:#c43c3c;width:auto;padding:8px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:11px 0}
-.row span{overflow-wrap:anywhere}
-.row button{width:auto;padding:8px;margin:2px}
-.muted{color:#707987;font-size:13px}
-.bar{height:10px;background:#edf0f5;border-radius:8px;overflow:hidden;margin:6px 0}
-.bar div{height:100%;background:#2457d6}
-.budget-item{padding:10px 0;border-bottom:1px solid #eee}
-#formTitle{margin-top:0}
-.file-label{display:block;margin-top:12px;font-weight:bold}
-@media(max-width:480px){
-body{padding:9px}.stats{gap:5px}.stat{font-size:12px}
-.stat strong{font-size:14px}.panel{padding:12px}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,select,textarea{font:inherit}
+button,input,select,textarea{min-height:44px}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--accent-dark)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #28a99a;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.16;letter-spacing:-.045em}
+h2{font-size:1.12rem;letter-spacing:-.02em}
+h3{font-size:.98rem}
+small,.muted{color:var(--muted)}
+.skip{position:fixed;top:-100px;left:10px;z-index:99;background:white;padding:8px}
+.skip:focus{top:10px}
+
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.sidebar{background:#152e35;color:#fff;padding:30px 20px;display:flex;flex-direction:column;gap:35px;position:sticky;top:0;height:100vh;height:100dvh}
+.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:white}
+.brand-mark{height:43px;width:43px;border-radius:12px;background:#37b99f;display:grid;place-items:center;color:#102e30;font-weight:900;font-size:23px;flex:none}
+.brand-name{font-size:16px;font-weight:750;line-height:1.25;letter-spacing:-.03em}
+.brand-name small{display:block;color:#a8c8c6;font-size:11px;font-weight:500;margin-top:3px}
+.nav{display:grid;gap:5px}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;color:#d0e1e1;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px}
+.nav a:hover,.nav a:focus-visible{background:#24474b;color:white}
+.nav-icon{display:inline-grid;width:20px;place-items:center;font-size:18px;font-weight:500}
+.side-note{margin-top:auto;border-top:1px solid #385157;padding:16px 9px 0;font-size:12px;color:#a8c8c6}
+.side-note strong{color:#e2f7f3;display:block;margin-bottom:4px}
+.main{max-width:1400px;width:100%;padding:32px clamp(20px,4vw,52px) 50px;margin:0 auto;min-width:0}
+.page-head{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}
+.page-head p{margin-top:7px;font-size:14px;color:var(--muted)}
+.month-control{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.month-control input{width:157px}
+.month-control button{width:44px;padding:0;font-size:20px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:650;padding:10px 14px;text-decoration:none;font-size:14px;line-height:1.3;white-space:normal}
+.btn:hover{background:#f1f7f7}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.danger{color:var(--red);border-color:#ebc9c3}
+.btn.small{min-height:44px;padding:7px 11px;font-size:13px}
+.btn:disabled:hover{background:inherit}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 8px;border-radius:7px;background:var(--soft);color:var(--accent-dark)}
+.pill.warn{background:var(--amber-bg);color:var(--amber)}
+.pill.over{background:var(--red-bg);color:var(--red)}
+.notice{border-radius:12px;padding:14px 16px;margin-bottom:18px;background:var(--soft);border:1px solid #b6dcd2;overflow-wrap:anywhere;font-size:14px}
+.notice.error{background:var(--red-bg);border-color:#efc0bc;color:#7e2925}
+.notice.warning{background:var(--amber-bg);border-color:#ecd7a9;color:#704300}
+.notice[hidden], [hidden]{display:none!important}
+.notice .actions{margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+.stat.balance{background:#153e40;color:white;border-color:#153e40}
+.stat-label{font-size:14px;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:7px}
+.stat.balance .stat-label{color:#b5d8d1}
+.stat .figure{font-size:clamp(1.2rem,2.8vw,2.15rem);font-weight:760;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:10px 0 3px;overflow-wrap:anywhere;line-height:1.15}
+.stat .caption{font-size:12px;color:var(--muted)}
+.stat.balance .caption{color:#d0e9e2}
+.symbol{font-size:18px;font-weight:600;line-height:1;color:var(--accent)}
+.balance .symbol{color:#90e2cb}
+.balance.negative{background:#753d39;border-color:#753d39}
+.panel{padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
+.panel + .panel{margin-top:0}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+.section{scroll-margin-top:18px;margin-bottom:20px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:18px}
+.panel-head p{color:var(--muted);font-size:13px;margin-top:4px}
+.chart-layout{display:flex;align-items:center;gap:20px}
+.donut{flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:#e4ecec}
+.donut-inner{width:78px;height:78px;background:white;border-radius:50%;display:flex;justify-content:center;align-items:center;flex-direction:column;text-align:center;font-size:11px;color:var(--muted)}
+.donut-inner strong{font-size:19px;color:var(--ink);line-height:1.1}
+.legend{flex:1;min-width:0;display:grid;gap:9px}
+.legend-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px}
+.legend-row span:nth-child(2){overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%}
+.legend strong{font-variant-numeric:tabular-nums;font-size:12px;overflow-wrap:anywhere;text-align:right}
+.budget-summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;background:#f4f8f7;border-radius:12px;margin-bottom:16px}
+.budget-summary > div{min-width:0}
+.budget-summary strong{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.budget-summary small{font-size:12px}
+.budget-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.budget-row:last-child{border-bottom:0}
+.budget-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px}
+.budget-top strong{min-width:0;overflow-wrap:anywhere}
+.bar{background:#e6eeee;height:8px;border-radius:10px;overflow:hidden}
+.bar span{height:100%;display:block;background:#1d947c;border-radius:10px}
+.bar span.warn{background:#d9a128}
+.bar span.over{background:#c35e52}
+.budget-detail{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;font-size:12px;color:var(--muted);margin-top:5px}
+.empty{background:#f5f8f8;border:1px dashed #cbdada;color:var(--muted);border-radius:12px;padding:22px 16px;text-align:center;font-size:14px}
+.empty strong{display:block;color:var(--ink);margin-bottom:4px}
+.forms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.field{display:flex;flex-direction:column;gap:5px;color:var(--ink);font-size:13px;font-weight:650;min-width:0}
+label.field small{font-weight:400}
+input,select,textarea{border:1px solid #ccdbdb;border-radius:9px;background:#fff;color:var(--ink);width:100%;padding:10px;min-width:0}
+.forms-grid .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.form-footer{margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.filter-grid{display:grid;grid-template-columns:minmax(120px,1.5fr) minmax(110px,1fr) minmax(110px,1fr) minmax(110px,1fr);gap:10px;margin-bottom:12px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;table-layout:fixed}
+th{padding:11px 8px;color:var(--muted);font-size:12px;font-weight:650;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:middle}
+th:nth-child(1){width:20%}
+th:nth-child(2){width:29%}
+th:nth-child(3){width:17%}
+th:nth-child(4){width:17%}
+th:nth-child(5){width:17%}
+td:last-child,th:last-child{text-align:right}
+.amount{font-weight:700;font-variant-numeric:tabular-nums}
+.income{color:var(--accent-dark)}
+.expense{color:var(--red)}
+.row-actions{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.row-actions .btn{padding:7px;font-size:12px}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.data-card{padding:15px;background:#f5f8f8;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.data-card p{font-size:13px;color:var(--muted);max-width:55ch}
+.data-card .btn{margin-top:auto}
+.settings{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:14px;align-items:end}
+.settings p{font-size:13px;color:var(--muted)}
+.feedback{margin-top:10px;font-size:13px;color:var(--muted)}
+.feedback[role=alert]{color:var(--red)}
+.feedback.success{color:var(--accent-dark)}
+.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+dialog{width:min(480px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;border:1px solid var(--line);padding:22px;border-radius:16px;box-shadow:0 20px 70px #102e3544;color:var(--ink)}
+dialog::backdrop{background:#142e37aa}
+dialog h2{margin-bottom:10px}
+dialog p{font-size:14px;color:var(--muted);margin-bottom:14px}
+dialog .actions{justify-content:flex-end}
+#restore-preview{background:var(--soft);border-radius:10px;padding:12px;color:var(--ink)}
+.screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#storage-notice{position:relative}
+
+@media(max-width:1150px){.shell{grid-template-columns:200px minmax(0,1fr)}
+.sidebar{padding:24px 14px}
+.main{padding:25px 23px}
+.overview-grid{grid-template-columns:1fr}
+.chart-layout{max-width:600px}
+.stat{padding:15px}
 }
+
+@media(max-width:800px){.shell{display:block}
+.sidebar{position:static;height:auto;display:block;padding:14px 16px 8px}
+.side-note{display:none}
+.brand{margin-bottom:10px}
+.brand-mark{width:37px;height:37px;font-size:20px}
+.brand-name{font-size:15px}
+.brand-name small{display:none}
+.nav{display:flex;overflow-x:auto;gap:2px;scrollbar-width:thin}
+.nav a{white-space:nowrap;font-size:12px;padding:9px 11px;min-height:44px;gap:6px}
+.nav-icon{font-size:15px;width:auto}
+.main{padding:22px 16px 40px}
+.page-head{align-items:flex-start;flex-direction:column;margin-bottom:18px}
+.month-control{width:100%;max-width:355px}
+.month-control input{flex:1;width:auto}
+.stats{gap:9px}
+.stat{padding:13px 10px}
+.stat .figure{font-size:clamp(.98rem,4vw,1.5rem)}
+.stat-label{font-size:12px}
+.stat .caption{font-size:10px}
+.stat .symbol{font-size:15px}
+.panel{padding:16px}
+.filter-grid{grid-template-columns:1fr 1fr}
+.settings{grid-template-columns:1fr}
+.section{scroll-margin-top:10px}
+}
+
+@media(max-width:510px){.stats{grid-template-columns:1fr 1fr}
+.stat.balance{grid-column:1/-1;grid-row:1}
+.stat .figure{font-size:1.38rem}
+.stat.balance .figure{font-size:1.9rem}
+.stat .caption{font-size:12px}
+.stat-label{font-size:13px}
+.stat{padding:15px}
+.overview-grid{gap:13px}
+.panel-head{flex-wrap:wrap}
+.chart-layout{align-items:flex-start;gap:13px}
+.donut{width:88px;height:88px}
+.donut-inner{width:62px;height:62px}
+.legend-row{font-size:12px;gap:6px}
+.legend strong{font-size:11px}
+.forms-grid,.data-grid{grid-template-columns:1fr}
+.filter-grid{grid-template-columns:1fr 1fr}
+.filter-grid .search-field{grid-column:1/-1}
+.table-wrap{overflow:visible}
+table,thead,tbody,tr,td{display:block;width:100%}
+thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
+tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px 0;border-bottom:1px solid var(--line)}
+td{padding:0;border:0;text-align:left!important;min-width:0}
+td:nth-child(1){font-size:12px;color:var(--muted)}
+td:nth-child(2){grid-column:1/-1;grid-row:2;font-weight:650}
+td:nth-child(3){font-size:12px;color:var(--muted)}
+td:nth-child(4){grid-column:2;grid-row:1;text-align:right!important;font-size:14px}
+td:nth-child(5){grid-column:1/-1}
+.row-actions{justify-content:flex-end}
+.row-actions .btn{min-width:70px}
+.data-card .btn{width:100%}
+.month-control .btn{width:44px}
+.btn{font-size:13px}
+}
+
+@media(max-width:380px){.chart-layout{display:grid;grid-template-columns:1fr}
+.donut{justify-self:center}
+.legend{width:100%}
+.legend-row{grid-template-columns:9px minmax(0,1fr) minmax(0,auto)}
+.month-control{max-width:100%}
+.budget-summary{flex-wrap:wrap}
+.filter-grid{grid-template-columns:1fr}
+.filter-grid .search-field{grid-column:auto}
+.panel{padding:14px}
+}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}
+}
+
+.quick{display:flex;gap:10px;margin:-6px 0 18px}
+
+.quick .primary{padding-inline:22px}
+
+.stat.balance{background:linear-gradient(120deg,#123c40,#09695f);position:relative;overflow:hidden}
+
+.stat.balance:after{content:"";position:absolute;width:155px;height:155px;right:-100px;top:-56px;border-radius:50%;box-shadow:0 0 0 14px #ffffff0b,0 0 0 33px #ffffff09,0 0 0 55px #ffffff07;pointer-events:none}
+
+.stat.balance.negative{background:#753d39}
+
+.stat:not(.balance) .symbol{border-radius:50%;padding:7px;background:#dff5ed;color:#087362}
+
+.stat:nth-child(2) .symbol{background:#ffede6;color:#aa493c}
+
+.stat:not(.balance) .figure{margin-top:8px}
+
+.stats{align-items:stretch}
+
+.stat.balance{display:flex;flex-direction:column;justify-content:center}
+
+.panel-head p{max-width:55ch}
+
+input,select,textarea{font-size:16px;font-weight:400;max-width:100%}
+
+input[type=date],input[type=month]{appearance:none;-webkit-appearance:none;min-height:46px}
+
+input[type=month]{appearance:auto;-webkit-appearance:auto}
+
+#more{margin:14px auto 0}
+
+#restore-preview,.budget-detail,.pill{overflow-wrap:anywhere}
+
+.legend-row{grid-template-columns:9px minmax(0,1fr) minmax(0,auto)}
+
+.legend strong{white-space:normal;max-width:14ch}
+
+.data-card{min-width:0}
+
+@media(max-width:800px){
+ .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+
+ .nav a{white-space:normal;justify-content:center;flex-direction:column;gap:2px;text-align:center;padding:5px 0;font-size:clamp(10px,2.9vw,13px)}
+
+ .nav-icon{font-size:18px}
+
+ .brand-name br{display:none}
+
+ .brand-name{font-size:17px}
+
+ .sidebar{padding:12px 12px 7px}
+
+ .main{padding-top:18px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+
+ .page-head{gap:12px}
+
+ .quick .primary{flex:1}
+
+ .quick{max-width:355px}
+
+ .month-control input{max-width:calc(100% - 100px)}
+
+ .chart-layout{flex-wrap:wrap}
+
+ .legend{min-width:min(100%,200px)}
+
+}
+
+@media(max-width:510px){.stat:not(.balance) .figure{font-size:clamp(16px,4.3vw,21px)}
+.stat .caption{font-size:11px}
+.stat{padding:12px}
+.stat.balance{padding:18px}
+.stat-label{gap:5px}
+.stat:not(.balance) .symbol{padding:5px}
+}
+
 </style>
 </head>
 <body>
-<main>
-<h1>Smart Expense Tracker</h1>
-<p class="muted" style="text-align:center">Personal finance dashboard · SAR</p>
-
-<div class="panel">
-<h2>Monthly Dashboard</h2>
-<input type="month" id="month">
-<div class="stats">
-<div class="stat">Income<strong class="green" id="income">SAR 0.00</strong></div>
-<div class="stat">Expenses<strong class="red" id="expenses">SAR 0.00</strong></div>
-<div class="stat">Balance<strong id="balance">SAR 0.00</strong></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="#overview" aria-label="Smart Expense Tracker home"><span class="brand-mark" aria-hidden="true">↗</span><span class="brand-name">Smart Expense <br>Tracker<small>Personal finance</small></span></a>
+<nav class="nav" aria-label="Main navigation">
+<a href="#overview"><span class="nav-icon" aria-hidden="true">▦</span> Overview</a>
+<a href="#transactions"><span class="nav-icon" aria-hidden="true">↕</span> Transactions</a>
+<a href="#budgets"><span class="nav-icon" aria-hidden="true">◉</span> Budgets</a>
+<a href="#data"><span class="nav-icon" aria-hidden="true">⇩</span> Backups</a>
+</nav>
+<div class="side-note"><strong>Local-first by design</strong> Your entries are stored in this browser, not on a server.</div>
+</aside>
+<main class="main" id="main">
+<section id="overview" class="section" aria-labelledby="overview-title">
+<header class="page-head">
+<div>
+<h1 id="overview-title">Monthly overview</h1>
+<p id="month-caption">Your income, spending and remaining balance.</p></div>
+<div class="month-control">
+<button class="btn" id="prev-month" type="button" aria-label="Previous month">‹</button>
+<label class="screen-reader" for="month">Reporting month</label>
+<input id="month" type="month" placeholder="YYYY-MM" min="0001-01" max="9999-12" pattern="[0-9]{4}-[0-9]{2}" title="YYYY-MM">
+<button class="btn" id="next-month" type="button" aria-label="Next month">›</button></div></header>
+<div id="storage-notice" class="notice" role="status" hidden><span id="storage-text"></span>
+<div class="actions" id="recovery-actions" hidden>
+<button class="btn" id="raw-backup" type="button">Download untouched storage</button>
+<button class="btn" id="retry-storage" type="button">Reload app</button></div></div>
+<noscript>
+<div class="notice error">JavaScript is required to use Smart Expense Tracker.</div></noscript>
+<div class="quick">
+<button class="btn primary" id="quick-add" type="button">+ New entry</button>
+<button class="btn" id="today" type="button">This month</button></div>
+<div class="stats" aria-label="Monthly totals">
+<div class="stat">
+<div class="stat-label"><span class="symbol" aria-hidden="true">↙</span> Income</div>
+<div class="figure" id="income-total">0.00</div>
+<div class="caption" id="income-count">0 income entries</div></div>
+<div class="stat">
+<div class="stat-label"><span class="symbol" aria-hidden="true">↗</span> Expenses</div>
+<div class="figure" id="expense-total">0.00</div>
+<div class="caption" id="expense-count">0 expense entries</div></div>
+<div class="stat balance" id="balance-card">
+<div class="stat-label"><span class="symbol" aria-hidden="true">=</span> Balance</div>
+<div class="figure" id="balance-total">0.00</div>
+<div class="caption">Income minus expenses</div></div>
 </div>
+<div class="overview-grid">
+<section class="panel" aria-labelledby="spending-title">
+<div class="panel-head">
+<div>
+<h2 id="spending-title">Spending breakdown</h2>
+<p>Expense categories this month</p></div></div>
+<div class="chart-layout">
+<div class="donut" id="donut" aria-hidden="true">
+<div class="donut-inner"><strong id="category-count">0</strong> categories</div></div>
+<div class="legend" id="spending-legend"></div></div></section>
+<section class="panel" aria-labelledby="budget-overview-title">
+<div class="panel-head">
+<div>
+<h2 id="budget-overview-title">Budget overview</h2>
+<p>Track spending against monthly limits</p></div><a href="#budgets" class="btn small">Manage</a></div>
+<div id="budget-summary" class="budget-summary"></div>
+<div id="budget-preview"></div></section>
 </div>
-
-<div class="panel">
-<h2 id="formTitle">Add Transaction</h2>
-<form id="transactionForm">
-<input id="description" placeholder="Description" required maxlength="150">
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount in SAR" required>
-<select id="type">
-<option value="expense">Expense</option>
-<option value="income">Income</option>
-</select>
-<select id="category">
-<option>Food</option><option>Transport</option><option>Shopping</option>
-<option>Bills</option><option>Salary</option><option>Entertainment</option>
-<option>Health</option><option>Housing</option><option>Travel</option><option>Other</option>
-</select>
-<input type="date" id="date" required>
-<button type="submit" id="submitButton">Add Transaction</button>
-<button type="button" class="secondary" id="cancelEdit" hidden>Cancel Editing</button>
-</form>
+</section>
+<section class="section panel" id="transactions" aria-labelledby="transaction-title">
+<div class="panel-head">
+<div>
+<h2 id="transaction-title">Transactions</h2>
+<p>Record income and expenses, then search or edit your entries.</p></div>
+<button class="btn primary" id="show-transaction" type="button">+ Add transaction</button></div>
+<form id="transaction-form" hidden>
+<h3 id="transaction-form-title">New transaction</h3>
+<div class="forms-grid" style="margin-top:12px">
+<label class="field">Type<select id="tx-type" required><option value="expense">Expense</option><option value="income">Income</option></select></label>
+<label class="field">Amount<input id="tx-amount" type="number" inputmode="decimal" min="0.01" max="999999999.99" step="0.01" placeholder="0.00" required></label>
+<label class="field">Date<input id="tx-date" type="date" min="0001-01-01" max="9999-12-31" required></label>
+<label class="field">Category<input id="tx-category" list="categories" maxlength="80" required placeholder="Choose or type a category"><datalist id="categories"></datalist></label>
+<label class="field full">Description <small>Optional</small>
+<input id="tx-description" type="text" maxlength="500" placeholder="e.g. Weekly shopping"></label>
+<label class="field full">Notes <small>Optional</small><textarea id="tx-notes" rows="2" maxlength="1000" placeholder="Additional details"></textarea></label>
 </div>
-
-<div class="panel">
-<h2>Monthly Budgets</h2>
-<p class="muted">Set a spending limit for a category and month.</p>
-<form id="budgetForm">
-<select id="budgetCategory">
-<option>Food</option><option>Transport</option><option>Shopping</option>
-<option>Bills</option><option>Entertainment</option><option>Health</option>
-<option>Housing</option><option>Travel</option><option>Other</option>
-</select>
-<input type="number" id="budgetAmount" min="0.01" step="0.01" placeholder="Budget amount (SAR)" required>
-<button type="submit">Save Budget</button>
-</form>
-<div id="budgetList"></div>
-</div>
-
-<div class="panel">
-<h2>Spending by Category</h2>
-<div id="categoryBreakdown"></div>
-</div>
-
-<div class="panel">
-<h2>Transaction History</h2>
-<input id="search" placeholder="Search transactions">
-<select id="filterType">
-<option value="all">All transactions</option>
-<option value="income">Income only</option>
-<option value="expense">Expenses only</option>
-</select>
-<div id="transactionList"></div>
-</div>
-
-<div class="panel">
-<h2>Data Backup & Restore</h2>
-<p class="muted">Download your monthly transactions as CSV or save a complete JSON backup of transactions and budgets.</p>
+<div class="form-footer">
 <div class="actions">
-<button type="button" id="exportButton">Export CSV</button>
-<button type="button" class="secondary" id="backupButton">Backup Data</button>
+<button class="btn primary" id="save-transaction" type="submit">Save transaction</button>
+<button class="btn" id="cancel-transaction" type="button">Cancel</button></div>
+<p class="feedback" id="tx-feedback" role="alert"></p></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+</form>
+<p class="feedback" id="transaction-status" role="status" style="margin-bottom:9px"></p>
+<div class="filter-grid">
+<label class="field search-field">Search<input id="search" type="search" placeholder="Category, description, notes"></label>
+<label class="field">Type<select id="filter-type"><option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select></label>
+<label class="field">Category<select id="filter-category"><option value="">All categories</option></select></label>
+<label class="field">Sort<select id="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="highest">Highest amount</option><option value="lowest">Lowest amount</option></select></label>
 </div>
-<label class="file-label" for="restoreBackup">Restore JSON Backup</label>
-<input type="file" id="restoreBackup" accept=".json,application/json">
-<p class="muted">Restoring a backup replaces your current transactions and budgets. Your data stays in this browser on this device and is not uploaded to a server. Keep backup files somewhere safe.</p>
+<div class="actions" style="margin-bottom:10px;justify-content:space-between"><span class="muted" id="transaction-count" style="font-size:13px"></span>
+<button class="btn small" id="clear-filters" type="button">Clear filters</button></div>
+<div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Amount</th><th scope="col">Actions</th></tr></thead><tbody id="transaction-rows"></tbody></table></div>
+<div class="empty" id="transaction-empty" hidden></div>
+<button type="button" id="more" class="btn" hidden>Show more transactions</button>
+</section>
+<section class="section panel" id="budgets" aria-labelledby="budgets-title">
+<div class="panel-head">
+<div>
+<h2 id="budgets-title">Monthly budgets</h2>
+<p>Set limits for categories in the selected reporting month.</p></div>
+<button class="btn primary" type="button" id="show-budget">+ Set budget</button></div>
+<form id="budget-form" hidden>
+<div class="forms-grid">
+<label class="field">Expense category<input list="budget-categories" id="budget-category" required maxlength="80" placeholder="Choose or type a category"><datalist id="budget-categories"></datalist></label>
+<label class="field">Monthly limit<input id="budget-amount" type="number" inputmode="decimal" required min="0.01" max="999999999.99" step="0.01" placeholder="0.00"></label></div>
+<div class="form-footer">
+<div class="actions">
+<button class="btn primary" id="save-budget" type="submit">Save budget</button>
+<button class="btn" type="button" id="cancel-budget">Cancel</button></div>
+<p id="budget-feedback" class="feedback" role="alert"></p></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"></form>
+<p class="feedback" id="budget-status" role="status"></p>
+<div id="budget-list"></div></section>
+<section class="section panel" id="data" aria-labelledby="data-title">
+<div class="panel-head">
+<div>
+<h2 id="data-title">Backup &amp; settings</h2>
+<p>Protect your data and take it with you.</p></div></div>
+<div class="data-grid">
+<div class="data-card">
+<h3>Export monthly CSV</h3>
+<p>Download every transaction in the selected month, independent of search and filters. Budgets are not included in CSV.</p>
+<button class="btn" id="csv-export" type="button">Download CSV</button></div>
+<div class="data-card">
+<h3>Full JSON backup</h3>
+<p>Download all months, all transactions, budgets and currency settings. Keep backups somewhere safe.</p>
+<button class="btn" id="json-export" type="button">Download JSON</button></div>
+<div class="data-card">
+<h3>Restore JSON backup</h3>
+<p>Validate a backup before replacing your current data. You’ll see counts and can cancel first.</p>
+<input type="file" id="restore-file" accept=".json,application/json" hidden aria-label="Choose JSON backup">
+<button class="btn" id="restore-button" type="button">Choose backup file</button>
+<button class="btn" id="previous" type="button" hidden>Download pre-restore backup</button></div>
+<div class="data-card">
+<h3>Storage safety</h3>
+<p>Original storage keys are retained. Download their raw contents (including a damaged current snapshot) for recovery if necessary. Files contain private financial data.</p>
+<button class="btn" id="raw-export" type="button">Download recovery JSON</button></div>
 </div>
+<div class="settings">
+<label class="field">Display currency<select id="currency"><option value="">No currency symbol</option></select></label>
+<p>One currency label for all amounts. Changing the label does not convert amounts. Local storage is browser- and origin-specific.</p></div>
+<p class="feedback" id="data-feedback" role="status"></p>
+</section>
+<footer class="footer">Smart Expense Tracker · Open source · Local storage only · Version 2.1.0</footer>
 </main>
-
-<script>
-"use strict";
-
-const $ = id => document.getElementById(id);
-const money = n => "SAR " + Number(n).toFixed(2);
-
-const pad = n => String(n).padStart(2,"0");
-const now = new Date();
-const today = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
-const currentMonth = today.slice(0,7);
-
-let transactions = [];
-let budgets = {};
-let editingId = null;
-
-function validTransaction(t){
- return t && typeof t === "object" &&
- typeof t.description === "string" &&
- Number.isFinite(Number(t.amount)) &&
- Number(t.amount) > 0 &&
- ["income","expense"].includes(t.type) &&
- typeof t.category === "string" &&
- typeof t.date === "string" &&
- /^\d{4}-\d{2}-\d{2}$/.test(t.date);
-}
-
-function loadData(){
- try{
-  const saved = JSON.parse(localStorage.getItem("expenseTrackerData") || "[]");
-  if(Array.isArray(saved)){
-   transactions = saved.filter(validTransaction).map((t,index)=>({
-    ...t,
-    id: t.id || `legacy-${Date.now()}-${index}`
-   }));
+</div>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+<h2 id="confirm-title">Confirm action</h2>
+<p id="confirm-message"></p>
+<div id="restore-preview" hidden></div>
+<div class="actions" style="margin-top:16px">
+<button class="btn" id="dialog-backup" type="button" hidden>Download current backup</button>
+<button class="btn" id="dialog-cancel" type="button">Cancel</button>
+<button class="btn primary" id="dialog-confirm" type="button">Confirm</button></div></dialog>
+<!-- Core functions are kept separate from the UI within this single file, for dependency-free unit testing. -->
+<script id="tracker-core">
+(function(root){
+  "use strict";
+  const KEY="smartExpenseTracker.v2", LEGACY_TX="expenseTrackerData", LEGACY_BUDGET="expenseTrackerBudgets", VERSION=2, MAX_MINOR=99999999999, MAX_ITEMS=50000, MAX_FILE=25*1024*1024;
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const object=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+  function fail(message){
+    throw new Error(message);
   }
- }catch(e){
-  transactions=[];
- }
-
- try{
-  const savedBudgets = JSON.parse(localStorage.getItem("expenseTrackerBudgets") || "{}");
-  if(savedBudgets && typeof savedBudgets === "object" && !Array.isArray(savedBudgets)){
-   budgets = Object.fromEntries(
-    Object.entries(savedBudgets).filter(([key,value])=>
-     typeof key==="string" &&
-     /^\d{4}-\d{2}\|.+/.test(key) &&
-     Number.isFinite(Number(value)) &&
-     Number(value)>0
-    ).map(([key,value])=>[key,Number(value)])
-   );
+  function str(v,name,max,required=false){
+    if(typeof v!=="string")fail(name+" must be text.");
+    const s=v.trim();
+    if(s.length>max||(required&&!s))fail(name+" is missing or too long.");
+    return s;
   }
- }catch(e){
-  budgets={};
- }
-
- localStorage.setItem("expenseTrackerData",JSON.stringify(transactions));
- localStorage.setItem("expenseTrackerBudgets",JSON.stringify(budgets));
-}
-
-function saveTransactions(){
- localStorage.setItem("expenseTrackerData",JSON.stringify(transactions));
- render();
-}
-
-function saveBudgets(){
- localStorage.setItem("expenseTrackerBudgets",JSON.stringify(budgets));
- render();
-}
-
-function monthlyTransactions(){
- const m=$("month").value;
- return transactions.filter(t=>t.date && t.date.startsWith(m));
-}
-
-function render(){
- const data=monthlyTransactions();
- let income=0,expenses=0;
- const totals={};
-
- data.forEach(t=>{
-  const amount=Number(t.amount)||0;
-  if(t.type==="income") income+=amount;
-  else{
-   expenses+=amount;
-   totals[t.category]=(totals[t.category]||0)+amount;
+  function date(v){
+    if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))fail("Date must use YYYY-MM-DD.");
+    const [y,m,d]=v.split("-").map(Number);
+    const leap=y%4===0&&(y%100!==0||y%400===0);
+    const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+    if(y<1||m<1||m>12||d<1||d>days[m-1])fail("Invalid calendar date: "+v);
+    return v;
   }
- });
-
- $("income").textContent=money(income);
- $("expenses").textContent=money(expenses);
- $("balance").textContent=money(income-expenses);
-
- const breakdown=$("categoryBreakdown");
- breakdown.innerHTML="";
- const categories=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
-
- if(!categories.length) breakdown.textContent="No expenses this month.";
-
- categories.forEach(([name,total])=>{
-  const item=document.createElement("div");
-  const label=document.createElement("div");
-  label.className="row";
-  const a=document.createElement("span");
-  const b=document.createElement("strong");
-  a.textContent=name;
-  b.textContent=money(total);
-  label.append(a,b);
-
-  const bar=document.createElement("div");
-  bar.className="bar";
-  const fill=document.createElement("div");
-  fill.style.width=expenses?(total/expenses*100)+"%":"0%";
-  bar.append(fill);
-  item.append(label,bar);
-  breakdown.append(item);
- });
-
- renderBudgets(totals);
- renderTransactions();
-}
-
-function renderBudgets(totals){
- const area=$("budgetList");
- area.innerHTML="";
- const month=$("month").value;
- const entries=Object.entries(budgets).filter(([key])=>key.startsWith(month+"|"));
-
- if(!entries.length){
-  area.textContent="No budgets set for this month.";
-  return;
- }
-
- entries.forEach(([key,limit])=>{
-  const category=key.slice(month.length+1);
-  const spent=totals[category]||0;
-  const percent=limit>0?spent/limit*100:0;
-  const item=document.createElement("div");
-  item.className="budget-item";
-
-  const label=document.createElement("div");
-  label.className="row";
-  const name=document.createElement("strong");
-  name.textContent=category;
-  const amount=document.createElement("span");
-  amount.textContent=money(spent)+" / "+money(limit);
-  label.append(name,amount);
-
-  const bar=document.createElement("div");
-  bar.className="bar";
-  const fill=document.createElement("div");
-  fill.style.width=Math.min(percent,100)+"%";
-  if(percent>=100) fill.style.background="#c43c3c";
-  bar.append(fill);
-
-  const note=document.createElement("p");
-  note.className="muted";
-  note.textContent=percent>=100?"Budget exceeded":
-   percent>=80?"Warning: approaching budget limit":
-   "Remaining: "+money(limit-spent);
-
-  const del=document.createElement("button");
-  del.className="danger";
-  del.textContent="Remove budget";
-  del.onclick=()=>{
-   if(confirm("Remove this budget?")){
-    delete budgets[key];
-    saveBudgets();
-   }
-  };
-
-  item.append(label,bar,note,del);
-  area.append(item);
- });
-}
-
-function renderTransactions(){
- const area=$("transactionList");
- area.innerHTML="";
- const search=$("search").value.toLowerCase();
- const filter=$("filterType").value;
-
- const data=monthlyTransactions().filter(t=>{
-  const matches=(t.description+" "+t.category).toLowerCase().includes(search);
-  return matches&&(filter==="all"||t.type===filter);
- }).slice().reverse();
-
- if(!data.length){
-  area.textContent="No matching transactions.";
-  return;
- }
-
- data.forEach(t=>{
-  const row=document.createElement("div");
-  row.className="row";
-  const info=document.createElement("div");
-  const title=document.createElement("strong");
-  title.textContent=t.description;
-  const detail=document.createElement("div");
-  detail.className="muted";
-  detail.textContent=t.date+" · "+t.category;
-  const amount=document.createElement("div");
-  amount.className=t.type==="income"?"green":"red";
-  amount.textContent=(t.type==="income"?"+":"-")+money(Number(t.amount));
-  info.append(title,detail,amount);
-
-  const controls=document.createElement("div");
-  const edit=document.createElement("button");
-  edit.className="secondary";
-  edit.textContent="Edit";
-  edit.onclick=()=>editTransaction(t.id);
-
-  const del=document.createElement("button");
-  del.className="danger";
-  del.textContent="Delete";
-  del.onclick=()=>{
-   if(confirm("Delete this transaction?")){
-    transactions=transactions.filter(x=>x.id!==t.id);
-    saveTransactions();
-   }
-  };
-
-  controls.append(edit,del);
-  row.append(info,controls);
-  area.append(row);
- });
-}
-
-function resetTransactionForm(){
- editingId=null;
- $("transactionForm").reset();
- $("date").value=today;
- $("formTitle").textContent="Add Transaction";
- $("submitButton").textContent="Add Transaction";
- $("cancelEdit").hidden=true;
-}
-
-$("transactionForm").addEventListener("submit",e=>{
- e.preventDefault();
- const amount=Number($("amount").value);
- if(!Number.isFinite(amount)||amount<=0) return alert("Enter a valid amount.");
-
- const item={
-  id:editingId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),
-  description:$("description").value.trim(),
-  amount,
-  type:$("type").value,
-  category:$("category").value,
-  date:$("date").value
- };
-
- if(!item.description||!item.date) return alert("Complete all fields.");
-
- if(editingId){
-  const index=transactions.findIndex(t=>t.id===editingId);
-  if(index!==-1) transactions[index]=item;
- }else{
-  transactions.push(item);
- }
-
- resetTransactionForm();
- saveTransactions();
-});
-
-function editTransaction(id){
- const t=transactions.find(x=>x.id===id);
- if(!t) return;
- editingId=id;
- $("description").value=t.description;
- $("amount").value=t.amount;
- $("type").value=t.type;
- $("category").value=t.category;
- $("date").value=t.date;
- $("formTitle").textContent="Edit Transaction";
- $("submitButton").textContent="Save Changes";
- $("cancelEdit").hidden=false;
- $("transactionForm").scrollIntoView({behavior:"smooth"});
-}
-
-$("cancelEdit").onclick=resetTransactionForm;
-
-$("budgetForm").addEventListener("submit",e=>{
- e.preventDefault();
- const amount=Number($("budgetAmount").value);
- if(!Number.isFinite(amount)||amount<=0) return alert("Enter a valid budget.");
- const key=$("month").value+"|"+$("budgetCategory").value;
- budgets[key]=amount;
- $("budgetAmount").value="";
- saveBudgets();
-});
-
-$("month").addEventListener("change",render);
-$("search").addEventListener("input",renderTransactions);
-$("filterType").addEventListener("change",renderTransactions);
-
-function download(content,type,filename){
- const blob=new Blob([content],{type});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download=filename;
- document.body.appendChild(a);
- a.click();
- a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-$("exportButton").onclick=()=>{
- const rows=[["Date","Description","Type","Category","Amount"]];
- monthlyTransactions().forEach(t=>rows.push([t.date,t.description,t.type,t.category,t.amount]));
- const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- download("\uFEFF"+csv,"text/csv;charset=utf-8","expenses-"+$("month").value+".csv");
-};
-
-$("backupButton").onclick=()=>{
- const backup={
-  version:1,
-  exportedAt:new Date().toISOString(),
-  transactions,
-  budgets
- };
- download(JSON.stringify(backup,null,2),"application/json","expense-tracker-backup.json");
-};
-
-$("restoreBackup").addEventListener("change",function(event){
- const file=event.target.files[0];
- if(!file) return;
-
- const reader=new FileReader();
-
- reader.onload=function(e){
-  try{
-   const data=JSON.parse(e.target.result);
-
-   if(!data||typeof data!=="object"||Array.isArray(data)){
-    throw new Error("Invalid backup");
-   }
-
-   if(!Array.isArray(data.transactions)){
-    throw new Error("Missing transactions");
-   }
-
-   if(!data.transactions.every(validTransaction)){
-    throw new Error("Invalid transaction data");
-   }
-
-   if(!data.budgets||typeof data.budgets!=="object"||Array.isArray(data.budgets)){
-    throw new Error("Invalid budget data");
-   }
-
-   const restoredTransactions=data.transactions.map((t,index)=>({
-    ...t,
-    id:t.id||`restored-${Date.now()}-${index}`
-   }));
-
-   const restoredBudgets={};
-
-   Object.entries(data.budgets).forEach(([key,value])=>{
-    if(!/^\d{4}-\d{2}\|.+/.test(key)||
-       !Number.isFinite(Number(value))||Number(value)<=0){
-     throw new Error("Invalid budget entry");
+  function month(v){
+    if(typeof v!=="string"||!/^\d{4}-\d{2}$/.test(v))fail("Budget month must use YYYY-MM.");
+    date(v+"-01");
+    return v;
+  }
+  function localDate(d=new Date()){
+    return String(d.getFullYear()).padStart(4,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function nextMonth(v,step){
+    month(v);
+    let [y,m]=v.split("-").map(Number);
+    let n=y*12+m-1+step;
+    let ny=Math.floor(n/12),nm=n%12+1;
+    if(ny<1||ny>9999)return v;
+    return String(ny).padStart(4,"0")+"-"+String(nm).padStart(2,"0");
+  }
+  function minor(v){
+    if(typeof v==="string"){
+      if(!/^\d+(?:\.\d{1,2})?$/.test(v.trim()))fail("Enter a positive amount with at most two decimal places.");
+      v=Number(v);
     }
-    restoredBudgets[key]=Number(value);
-   });
-
-   if(!confirm("Restore this backup? Your current transactions and budgets will be replaced.")){
-    return;
-   }
-
-   transactions=restoredTransactions;
-   budgets=restoredBudgets;
-
-   localStorage.setItem("expenseTrackerData",JSON.stringify(transactions));
-   localStorage.setItem("expenseTrackerBudgets",JSON.stringify(budgets));
-
-   resetTransactionForm();
-   render();
-   alert("Backup restored successfully!");
-
-  }catch(error){
-   alert("Restore failed. Please select a valid Smart Expense Tracker backup.");
-  }finally{
-   event.target.value="";
+    if(typeof v!=="number"||!Number.isFinite(v)||v<=0)fail("Amount must be a positive number.");
+    const n=Math.round(v*100);
+    if(Math.abs(v*100-n)>Number.EPSILON*Math.max(1,n)*2||n<1||n>MAX_MINOR)fail("Amount must be between 0.01 and 999,999,999.99 with at most two decimals.");
+    return n;
   }
- };
-
- reader.readAsText(file);
-});
-
-loadData();
-$("month").value=currentMonth;
-$("date").value=today;
-render();
+  function amountMinor(v){
+    if(!Number.isSafeInteger(v)||v<1||v>MAX_MINOR)fail("Invalid amount in minor units.");
+    return v;
+  }
+  function currency(v){
+    if(typeof v!=="string"||!(v===""||/^[A-Z]{3}$/.test(v)))fail("Currency must be an ISO-style three-letter code or empty.");
+    return v;
+  }
+  function empty(){
+    return {schemaVersion:VERSION,transactions:[],budgets:[],currency:"SAR"};
+  }
+  function id(){
+    return root.crypto&&typeof root.crypto.randomUUID==="function"?root.crypto.randomUUID():"t-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2);
+  }
+  function tx(t){
+    if(!object(t)||typeof t.description!=="string")fail("Expected a transaction with a description.");
+    if(t.type!=="income"&&t.type!=="expense")fail("Invalid transaction type.");
+    return {id:str(t.id,"Transaction ID",160,true),type:t.type,date:date(t.date),category:str(t.category,"Category",80,true),description:str(t.description??"","Description",500),notes:str(t.notes??"","Notes",1000),amountMinor:amountMinor(t.amountMinor)};
+  }
+  function budget(b){
+    if(!object(b))fail("Budget must be an object.");
+    return {month:month(b.month),category:str(b.category,"Budget category",80,true),amountMinor:amountMinor(b.amountMinor)};
+  }
+  function budgetKey(b){
+    return JSON.stringify([b.month,b.category.toLocaleLowerCase("en-US")]);
+  }
+  function validate(s){
+    if(!object(s)||s.schemaVersion!==VERSION||!Array.isArray(s.transactions)||!Array.isArray(s.budgets))fail("Unsupported or incomplete version 2 data.");
+    if(s.transactions.length>MAX_ITEMS||s.budgets.length>MAX_ITEMS)fail("Data exceeds 50,000 records per collection.");
+    const transactions=s.transactions.map((t,i)=>{
+      try{
+        return tx(t);
+      }catch(e){
+        fail("Transaction "+(i+1)+": "+e.message);
+      }
+    }),budgets=s.budgets.map((b,i)=>{
+      try{
+        return budget(b);
+      }catch(e){
+        fail("Budget "+(i+1)+": "+e.message);
+      }
+    });
+    const ids=new Set(), keys=new Set();
+    for(const t of transactions){
+      if(ids.has(t.id))fail("Duplicate transaction ID.");
+      ids.add(t.id);
+    }
+    for(const b of budgets){
+      const k=budgetKey(b);
+      if(keys.has(k))fail("Duplicate category budget for the same month.");
+      keys.add(k);
+    }
+    return {schemaVersion:VERSION,transactions,budgets,currency:currency(s.currency)};
+  }
+  function parse(raw,label){
+    try{
+      return JSON.parse(raw);
+    }catch{
+      fail(label+" is not valid JSON.");
+    }
+  }
+  function legacyTx(list){
+    if(!Array.isArray(list))fail("Legacy transactions are not an array.");
+    if(list.length>MAX_ITEMS)fail("Too many legacy transactions.");
+    const ids=new Set();
+    return list.map((t,i)=>{
+      try{
+        if(!object(t)||typeof t.description!=="string")fail("Expected a transaction with a description.");
+        let type=typeof t.type==="string"?t.type.toLowerCase().trim():t.type;
+        let rawId=t.id==null?"legacy-"+(i+1):String(t.id);
+        if(ids.has(rawId)||!rawId||rawId.length>160){
+          rawId="legacy-"+(i+1);
+          while(ids.has(rawId))rawId+="x";
+        }
+        ids.add(rawId);
+        return tx({id:rawId,type,date:t.date,category:t.category,description:t.description??t.title??t.name??"",notes:t.notes??t.note??"",amountMinor:minor(t.amount)});
+      }catch(e){
+        fail("Legacy transaction "+(i+1)+": "+e.message);
+      }
+    });
+  }
+  function legacyBudgets(input){
+    if(!object(input))fail("Expected the original month and category budget object.");
+    return Object.entries(input).map(([key,value])=>{
+      const match=key.match(/^(\d{4}-\d{2})\|(.+)$/);
+      if(!match)fail("Invalid version 1 budget key.");
+      return budget({month:match[1],category:match[2],amountMinor:minor(value)});
+    });
+  }
+  function legacy(t,b,c="SAR"){
+    return validate({schemaVersion:VERSION,transactions:legacyTx(t),budgets:legacyBudgets(b),currency:c});
+  }
+  function backup(s,when=new Date()){
+    return {app:"Smart Expense Tracker",exportedAt:when.toISOString(),...validate(s)};
+  }
+  function decodeBackup(v){
+    if(!object(v))fail("A full backup must be a JSON object with transactions and budgets.");
+    if(v.app==="Smart Expense Tracker recovery"){
+      if(typeof v[KEY]==="string")return validate(parse(v[KEY],"Recovery snapshot"));
+      fail("This recovery file has no active version 2 snapshot. Use a full JSON backup or request help extracting its legacy data.");
+    }
+    if(own(v,"schemaVersion")){
+      if(v.schemaVersion!==VERSION)fail("Unsupported backup schema version.");
+      return validate(v);
+    }
+    if(own(v,"version")&&v.version!==1)fail("Unsupported legacy backup version.");
+    if(own(v,"transactions")&&own(v,"budgets")){
+      if(!object(v.budgets)||!Array.isArray(v.transactions))fail("Expected a version 1 budget object and transaction list.");
+      return legacy(v.transactions,v.budgets,v.currency??"SAR");
+    }
+    if(own(v,LEGACY_TX)&&own(v,LEGACY_BUDGET)){
+      const get=(x,label)=>typeof x==="string"?parse(x,label):x;
+      return legacy(get(v[LEGACY_TX],"Transactions"),get(v[LEGACY_BUDGET],"Budgets"),v.currency??"SAR");
+    }
+    fail("Backup must include both transactions and budgets. Nothing was changed.");
+  }
+  function readStorage(storage){
+    const rawCurrent=storage.getItem(KEY),rawTx=storage.getItem(LEGACY_TX),rawBudget=storage.getItem(LEGACY_BUDGET);
+    return {rawCurrent,rawTx,rawBudget};
+  }
+  function load(storage){
+    let raw={rawCurrent:null,rawTx:null,rawBudget:null};
+    try{
+      raw=readStorage(storage);
+      if(raw.rawCurrent!==null)return {state:validate(parse(raw.rawCurrent,"Saved data")),raw,mode:"current"};
+      if(raw.rawTx===null&&raw.rawBudget===null)return {state:empty(),raw,mode:"new"};
+      const state=legacy(raw.rawTx===null?[]:parse(raw.rawTx,"Saved transactions"),raw.rawBudget===null?{}:parse(raw.rawBudget,"Saved budgets"));
+      return {state,raw,mode:"legacy"};
+    }catch(e){
+      return {state:empty(),raw,mode:"blocked",error:e.message};
+    }
+  }
+  function previous(raw){
+    if(!raw.rawCurrent)return null;
+    try{
+      const saved=JSON.parse(raw.rawCurrent);
+      return saved.beforeRestore ? validate(saved.beforeRestore) : null;
+    }catch{
+      return null;
+    }
+  }
+  function commit(storage,expected,next,options={}){
+    const current=readStorage(storage);
+    if(current.rawCurrent!==expected.rawCurrent||current.rawTx!==expected.rawTx||current.rawBudget!==expected.rawBudget)fail("Storage changed in another tab. Reload before making changes.");
+    const validated=validate(next);
+     // Keep a single, non-recursive undo point inside the same atomic write.
+    const history=options.restore ? options.previous : previous(current);
+    const encoded=JSON.stringify(history ? {...validated,beforeRestore:validate(history)} : validated);
+     // A single localStorage write keeps transactions and budgets together.
+     // Do not touch either legacy key (even after successful migration).
+    if(options.preserveCurrent&&current.rawCurrent!==null){
+      const recoveryKey=KEY+".recovery."+id();
+      storage.setItem(recoveryKey,current.rawCurrent);
+    }
+    storage.setItem(KEY,encoded);
+    return {state:validated,raw:{...current,rawCurrent:encoded},mode:"current"};
+  }
+  function matching(s,m){
+    month(m);
+    return s.transactions.filter(t=>t.date.slice(0,7)===m);
+  }
+  function summary(s,m){
+    const rows=matching(s,m);
+    let income=0,expense=0,incCount=0,expCount=0;
+    const categories=new Map();
+    for(const t of rows){
+      if(t.type==="income"){
+        income+=t.amountMinor;
+        incCount++;
+      }else{
+        expense+=t.amountMinor;
+        expCount++;
+        const k=t.category.toLocaleLowerCase("en-US");
+        const prev=categories.get(k)||{category:t.category,amountMinor:0};
+        prev.amountMinor+=t.amountMinor;
+        categories.set(k,prev);
+      }
+    }
+    return {income,expense,balance:income-expense,incCount,expCount,categories:[...categories.values()].sort((a,b)=>b.amountMinor-a.amountMinor||a.category.localeCompare(b.category)),categoryMap:categories};
+  }
+  function budgetInfo(s,m){
+    const totals=summary(s,m);
+    return s.budgets.filter(b=>b.month===m).map(b=>{
+      const spent=totals.categoryMap.get(b.category.toLocaleLowerCase("en-US"))?.amountMinor||0;
+      const status=spent>=b.amountMinor?"over":spent*5>=b.amountMinor*4?"warn":"good";
+      return {...b,spent,ratio:spent/b.amountMinor,status};
+    }).sort((a,b)=>b.ratio-a.ratio||a.category.localeCompare(b.category));
+  }
+  function csvText(s,m){
+    const guard=v=>{
+      v=String(v);
+      return /^[\s]*[=+\-@\t\r\n]/u.test(v)||/^[\t\r\n]/u.test(v)?"'"+v:v;
+    };
+    const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const rows=[["Date","Type","Category","Description","Notes","Amount","Currency"],...matching(s,m).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).map(t=>[t.date,t.type,guard(t.category),guard(t.description),guard(t.notes),(t.amountMinor/100).toFixed(2),s.currency])];
+    return "\ufeff"+rows.map(r=>r.map(quote).join(",")).join("\r\n")+"\r\n";
+  }
+  function recovery(raw){
+    return {app:"Smart Expense Tracker recovery",exportedAt:new Date().toISOString(),[KEY]:raw.rawCurrent,[LEGACY_TX]:raw.rawTx,[LEGACY_BUDGET]:raw.rawBudget};
+  }
+  root.TrackerCore={KEY,LEGACY_TX,LEGACY_BUDGET,VERSION,MAX_FILE,empty,date,month,localDate,nextMonth,minor,validate,tx,budget,budgetKey,legacy,backup,decodeBackup,load,previous,commit,matching,summary,budgetInfo,csvText,recovery,id,readStorage};
+})(globalThis);
+</script>
+<script>
+(function(){
+  "use strict";
+  const C=globalThis.TrackerCore, $=id=>document.getElementById(id);
+  const storage={getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)};
+  const originalCategories=["Food","Transport","Shopping","Bills","Salary","Entertainment","Health","Housing","Travel","Other"];
+  const expenseCategories=originalCategories.filter(c=>c!=="Salary").concat(["Groceries","Education","Subscriptions"]);
+  const incomeCategories=["Salary","Freelance","Business","Investment","Gift","Other"];
+  const palette=["#158b7c","#497fb8","#d39a36","#8f6ab3","#c76153","#608c47","#267d8d","#a46f43","#527381","#b889b7"];
+  let pageSize=40;
+  let loaded=C.load(storage), state=loaded.state, reporting=C.localDate().slice(0,7), editing=null, budgetEditing=null, pending=null, stale=false, restoring=false, importToken=0;
+  const el=(tag,cls,text)=>{
+    const e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(text!==undefined)e.textContent=text;
+    return e;
+  };
+  const money=n=>{
+    let f;
+    try{
+      f=new Intl.NumberFormat("en",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
+    }catch{
+      f=(n/100).toFixed(2);
+    }
+    return (state.currency?state.currency+" ":"")+f;
+  };
+  const plural=(n,word)=>n+" "+word+(n===1?"":"s");
+  const monthName=m=>{
+    const [y,mo]=m.split("-").map(Number);
+    const d=new Date(0);
+    d.setUTCFullYear(y,mo-1,1);
+    return new Intl.DateTimeFormat(undefined,{month:"long",year:"numeric",timeZone:"UTC"}).format(d);
+  };
+  function setFeedback(id,message,success=false){
+    const area=$(id);
+    area.textContent=message;
+    area.classList.toggle("success",success);
+  }
+  function alertNotice(message,kind=""){
+    const n=$("storage-notice");
+    n.hidden=!message;
+    n.className="notice "+kind;
+    $("storage-text").textContent=message;
+    $("recovery-actions").hidden=!(loaded.mode==="blocked"||stale);
+  }
+  function editable(){
+    return loaded.mode!=="blocked"&&!stale;
+  }
+  function updateControls(){
+    $("previous").hidden=stale||!C.previous(loaded.raw);
+    const blocked=!editable();
+    for(const id of ["quick-add","show-transaction","show-budget","save-transaction","save-budget","currency","csv-export","json-export"])$(id).disabled=blocked;
+    $("restore-button").disabled=stale||restoring;
+  }
+  function refreshNotice(){
+    if(stale)alertNotice("Data changed in another tab. Editing and exports are paused until you reload to avoid overwriting newer data.","warning");
+     else if(loaded.mode==="blocked")alertNotice("Data could not be loaded safely: "+loaded.error+" Your saved keys have not been overwritten. Download a recovery copy, then restore a valid full backup if needed.","error");
+     else if(loaded.mode==="legacy")alertNotice("Existing SAR data loaded safely. Your original storage has been retained; the next successful save creates the new unified snapshot.","");
+     else alertNotice("");
+    updateControls();
+  }
+  function save(next,feedbackId="data-feedback",options={}){
+    if(stale||(!editable()&&!options.restore)){
+      setFeedback(feedbackId,"Storage is locked. Reload or restore a validated backup.");
+      return false;
+    }
+    try{
+      const result=C.commit(storage,loaded.raw,next,{restore:options.restore,previous:editable()&&(state.transactions.length||state.budgets.length)?state:null,preserveCurrent:options.restore&&loaded.mode==="blocked"});
+      loaded=result;
+      state=result.state;
+    }catch(e){
+      if(String(e.message).includes("another tab"))stale=true;
+      refreshNotice();
+      setFeedback(feedbackId,"Save failed: "+e.message+". No replacement was committed. Your last saved snapshot is still intact.");
+      return false;
+    }
+    refreshNotice();
+    render();
+    return true;
+  }
+  function download(text,type,filename){
+    const blob=new Blob([text],{type});
+    const url=URL.createObjectURL(blob),a=el("a");
+    a.href=url;
+    a.download=filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  function downloadBackup(){
+    if(!editable())return;
+    try{
+      download(JSON.stringify(C.backup(state),null,2),"application/json","smart-expense-tracker-backup-"+C.localDate()+".json");
+      setFeedback("data-feedback","Backup download started. Check your Files or Downloads folder.",true);
+    }catch(e){
+      setFeedback("data-feedback","Backup failed: "+e.message);
+    }
+  }
+  function downloadRaw(){
+    try{
+      const raw=C.readStorage(storage);
+      download(JSON.stringify(C.recovery(raw),null,2),"application/json","smart-expense-tracker-recovery-"+C.localDate()+".json");
+      setFeedback("data-feedback","Recovery download started. Keep this file private.",true);
+    }catch(e){
+      setFeedback("data-feedback","Unable to read browser storage: "+e.message);
+      if(loaded.mode==="blocked"||stale)alertNotice("Recovery download failed: "+e.message+". Try exporting from the original browser or using an existing backup.","error");
+    }
+  }
+  function openConfirm(title,message,action,opts={}){
+    pending=action;
+    $("confirm-title").textContent=title;
+    $("confirm-message").textContent=message;
+    $("dialog-confirm").textContent=opts.label||"Confirm";
+    $("dialog-confirm").className="btn "+(opts.danger?"danger":"primary");
+    $("restore-preview").hidden=!opts.preview;
+    $("restore-preview").textContent=opts.preview||"";
+    $("dialog-backup").hidden=!opts.backup;
+    $("dialog-backup").textContent=editable()?"Download current backup":"Download recovery JSON";
+    const d=$("confirm-dialog");
+    if(typeof d.showModal==="function"){
+      d.showModal();
+      $("dialog-cancel").focus();
+    }
+     else {
+      if(window.confirm(title+"\n"+message+"\n"+(opts.preview||""))){
+        const f=pending;
+        pending=null;
+        f();
+      }else pending=null;
+    }
+  }
+  $("dialog-cancel").onclick=()=>{
+    if($("restore-preview").hidden===false)setFeedback("data-feedback","Restore cancelled. No data was changed.");
+    $("confirm-dialog").close();
+  };
+  $("dialog-confirm").onclick=()=>{
+    const fn=pending;
+    pending=null;
+    $("confirm-dialog").close();
+    if(fn)fn();
+  };
+  $("dialog-backup").onclick=()=>editable()?downloadBackup():downloadRaw();
+  $("confirm-dialog").addEventListener("close",()=>{
+    pending=null;
+  });
+  function options(list,values,includeBlank=false){
+    const selected=list.value;
+    list.replaceChildren();
+    if(includeBlank){
+      const opt=el("option","","All categories");
+      opt.value="";
+      list.append(opt);
+    }
+    for(const value of values){
+      const opt=el("option","",value);
+      opt.value=value;
+      list.append(opt);
+    }
+    if([...list.options].some(o=>o.value===selected))list.value=selected;
+  }
+  function categoryValues(type){
+    const list=type==="income"?incomeCategories:expenseCategories;
+    const found=state.transactions.filter(t=>t.type===type).map(t=>t.category);
+    return [...new Set([...list,...found,...(type==="expense"?state.budgets.map(b=>b.category):[])])].sort((a,b)=>a.localeCompare(b));
+  }
+  function renderDatalists(){
+    options($("categories"),categoryValues($("tx-type").value));
+    options($("budget-categories"),categoryValues("expense"));
+  }
+  function setCurrency(){
+    const sel=$("currency");
+    const currencies=["SAR","USD","EUR","GBP","AED","CAD","AUD","INR","JPY","KWD","QAR","BHD","OMR","EGP","PKR","TRY","CHF","CNY","PHP","IDR","ZAR","NZD","SEK","NOK","DKK","PLN","BRL","MXN","SGD","MYR","HKD","KRW"];
+    if(state.currency&&!currencies.includes(state.currency))currencies.push(state.currency);
+    sel.replaceChildren();
+    const none=el("option","","No currency symbol");
+    none.value="";
+    sel.append(none);
+    for(const code of currencies){
+      const opt=el("option","",code);
+      opt.value=code;
+      sel.append(opt);
+    }
+    sel.value=state.currency;
+  }
+  function renderBreakdown(s){
+    const area=$("spending-legend");
+    area.replaceChildren();
+    $("category-count").textContent=s.categories.length;
+    if(!s.categories.length){
+      $("donut").style.background="#e4ecec";
+      area.append(el("p","muted","No expenses this month."));
+      return;
+    }
+    let angle=0,segments=[];
+    for(let i=0;i<s.categories.length;i++){
+      const c=s.categories[i],color=palette[i%palette.length],ratio=c.amountMinor/s.expense*100,start=angle;
+      angle+=ratio;
+      segments.push(color+" "+start.toFixed(4)+"% "+Math.min(100,angle).toFixed(4)+"%");
+      const row=el("div","legend-row"),dot=el("span","dot"),name=el("span","",c.category+" ("+ratio.toFixed(0)+"%)"),value=el("strong","",money(c.amountMinor));
+      dot.style.background=color;
+      row.append(dot,name,value);
+      area.append(row);
+    }
+    $("donut").style.background="conic-gradient("+segments.join(",")+")";
+  }
+  function button(label,handler,cls="btn small"){
+    const b=el("button",cls,label);
+    b.type="button";
+    b.disabled=!editable();
+    b.onclick=handler;
+    return b;
+  }
+  function renderBudgetRow(b,controls){
+    const row=el("div","budget-row"),top=el("div","budget-top"),name=el("strong","",b.category),pill=el("span","pill "+(b.status==="good"?"":b.status),b.status==="over"?(b.spent>b.amountMinor?"Budget exceeded":"Limit reached · 100%"):b.status==="warn"?"Approaching limit":"On track");
+    top.append(name,pill);
+    const bar=el("div","bar"),fill=el("span",b.status==="good"?"":b.status);
+    fill.style.width=Math.min(100,b.ratio*100)+"%";
+    bar.append(fill);
+    bar.setAttribute("aria-hidden","true");
+    const detail=el("div","budget-detail");
+    const amt=el("span","",money(b.spent)+" / "+money(b.amountMinor)),pct=el("span","",(b.ratio*100).toLocaleString(undefined,{maximumFractionDigits:1})+"% used");
+    detail.append(amt,pct);
+    row.append(top,bar,detail);
+    if(controls){
+      const bottom=el("div","budget-detail");
+      bottom.append(el("span","",b.spent>b.amountMinor?money(b.spent-b.amountMinor)+" over budget":money(b.amountMinor-b.spent)+" remaining"));
+      const actions=el("div","actions");
+      actions.append(button("Edit",()=>openBudget(b)),button("Remove",()=>{
+        openConfirm("Remove budget?","Remove the "+b.category+" limit for "+monthName(b.month)+"? Transactions will not be affected.",()=>{
+          if(save({...state,budgets:state.budgets.filter(x=>C.budgetKey(x)!==C.budgetKey(b))},"budget-status")){
+            if(budgetEditing===C.budgetKey(b))closeBudget();
+            setFeedback("budget-status","Budget removed.",true);
+          }
+        } ,{label:"Remove",danger:true});
+      },"btn small danger"));
+      bottom.append(actions);
+      row.append(bottom);
+    }
+    return row;
+  }
+  function renderBudgets(){
+    const budgets=C.budgetInfo(state,reporting),preview=$("budget-preview"),list=$("budget-list"),sum=$("budget-summary");
+    preview.replaceChildren();
+    list.replaceChildren();
+    sum.replaceChildren();
+    const warning=budgets.filter(b=>b.status!=="good").length,reached=budgets.filter(b=>b.status==="over").length;
+    const limits=budgets.reduce((n,b)=>n+b.amountMinor,0),spent=budgets.reduce((n,b)=>n+b.spent,0);
+    const block=el("div");
+    block.append(el("small","","Budgeted category spending"),el("strong","",money(spent)+" / "+money(limits)));
+    sum.append(block,el("span","pill "+(reached?"over":warning?"warn":""),warning?plural(warning,"alert"):plural(budgets.length,"budget")));
+    if(!budgets.length){
+      preview.append(el("p","muted","No limits set yet."));
+      list.append(el("div","empty","No budgets for this month. Set a category limit to get started."));
+      return;
+    }
+    budgets.slice(0,4).forEach(b=>preview.append(renderBudgetRow(b,false)));
+    if(budgets.length>4)preview.append(el("p","muted","+"+(budgets.length-4)+" more in Monthly budgets"));
+    budgets.forEach(b=>list.append(renderBudgetRow(b,true)));
+  }
+  function renderTransactions(){
+    const rows=C.matching(state,reporting),cat=$("filter-category"),previous=cat.value;
+    options(cat,[...new Set(rows.map(t=>t.category))].sort((a,b)=>a.localeCompare(b)),true);
+    if([...cat.options].some(o=>o.value===previous))cat.value=previous;
+    const query=$("search").value.toLocaleLowerCase().trim(),type=$("filter-type").value,category=cat.value,sort=$("sort").value;
+    const filtered=rows.filter(t=>(!type||t.type===type)&&(!category||t.category===category)&&(!query||[t.description,t.notes,t.category,t.date,t.type].join(" ").toLocaleLowerCase().includes(query)));
+    filtered.sort((a,b)=>sort==="oldest"?a.date.localeCompare(b.date)||a.id.localeCompare(b.id):sort==="highest"?b.amountMinor-a.amountMinor||b.date.localeCompare(a.date):sort==="lowest"?a.amountMinor-b.amountMinor||b.date.localeCompare(a.date):b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+    $("transaction-count").textContent="Showing "+Math.min(pageSize,filtered.length)+" of "+filtered.length+" matching · "+plural(rows.length,"transaction")+" this month";
+    const body=$("transaction-rows");
+    body.replaceChildren();
+    $("table-wrap").hidden=!filtered.length;
+    $("transaction-empty").hidden=!!filtered.length;
+    $("transaction-empty").textContent=rows.length?"No matching transactions. Clear the filters to see more.":"No transactions this month. Add your first income or expense.";
+    $("more").hidden=filtered.length<=pageSize;
+    for(const t of filtered.slice(0,pageSize)){
+      const tr=el("tr"),desc=el("td");
+      desc.append(el("strong","",t.description||"(No description)"));
+      if(t.notes)desc.append(el("div","muted",t.notes));
+      const amount=el("td","amount "+t.type,(t.type==="income"?"+":"−")+money(t.amountMinor));
+      const controls=el("td"),actions=el("div","row-actions");
+      actions.append(button("Edit",()=>openTransaction(t)),button("Delete",()=>openConfirm("Delete transaction?","Delete "+(t.description||t.category)+" ("+money(t.amountMinor)+")? This cannot be undone without a backup.",()=>{
+        if(save({...state,transactions:state.transactions.filter(x=>x.id!==t.id)},"transaction-status")){
+          if(editing===t.id)closeTransaction();
+          setFeedback("transaction-status","Transaction deleted.",true);
+        }
+      } ,{label:"Delete",danger:true}),"btn small danger"));
+      controls.append(actions);
+      tr.append(el("td","",t.date),desc,el("td","",t.category),amount,controls);
+      body.append(tr);
+    }
+  }
+  function render(){
+    $("month").value=reporting;
+    $("month-caption").textContent=monthName(reporting)+" · Your income, spending and balance.";
+    const s=C.summary(state,reporting);
+    $("income-total").textContent=money(s.income);
+    $("expense-total").textContent=money(s.expense);
+    $("balance-total").textContent=money(s.balance);
+    $("balance-card").classList.toggle("negative",s.balance<0);
+    $("income-count").textContent=plural(s.incCount,"income entry").replace("entrys","entries");
+    $("expense-count").textContent=plural(s.expCount,"expense entry").replace("entrys","entries");
+    renderBreakdown(s);
+    renderBudgets();
+    renderTransactions();
+    renderDatalists();
+    setCurrency();
+    if(loaded.mode==="blocked"){
+      for(const id of ["income-total","expense-total","balance-total"])$(id).textContent="Unavailable";
+      $("income-count").textContent="Storage unavailable";
+      $("expense-count").textContent="Storage unavailable";
+      $("transaction-empty").textContent="Saved data is unavailable. Use the recovery controls above.";
+    }
+  }
+  function openTransaction(t){
+    if(!editable())return;
+    if(!$("transaction-form").hidden && !window.confirm("Discard the open, unsaved transaction form?"))return;
+    editing=t?t.id:null;
+    $("transaction-form").hidden=false;
+    $("transaction-form-title").textContent=t?"Edit transaction":"New transaction";
+    $("save-transaction").textContent=t?"Save changes":"Save transaction";
+    $("tx-type").value=t?t.type:"expense";
+    $("tx-amount").value=t?(t.amountMinor/100).toFixed(2):"";
+    $("tx-date").value=t?t.date:reporting===C.localDate().slice(0,7)?C.localDate():reporting+"-01";
+    $("tx-category").value=t?t.category:"";
+    $("tx-description").value=t?t.description:"";
+    $("tx-notes").value=t?t.notes:"";
+    setFeedback("tx-feedback","");
+    renderDatalists();
+    $("transaction-form").scrollIntoView({block:"nearest"});
+    $("tx-type").focus();
+  }
+  function closeTransaction(){
+    $("transaction-form").hidden=true;
+    $("transaction-form").reset();
+    editing=null;
+    setFeedback("tx-feedback","");
+  }
+  function openBudget(b){
+    if(!editable())return;
+    if(!$("budget-form").hidden && !window.confirm("Discard the open, unsaved budget form?"))return;
+    budgetEditing=b?C.budgetKey(b):null;
+    $("budget-form").hidden=false;
+    $("budget-category").value=b?b.category:"";
+    $("budget-category").readOnly=!!b;
+    $("budget-amount").value=b?(b.amountMinor/100).toFixed(2):"";
+    $("save-budget").textContent=b?"Save changes":"Save budget";
+    setFeedback("budget-feedback","");
+    $("budget-form").scrollIntoView({block:"nearest"});
+    $(b?"budget-amount":"budget-category").focus();
+  }
+  function closeBudget(){
+    $("budget-form").hidden=true;
+    $("budget-form").reset();
+    $("budget-category").readOnly=false;
+    budgetEditing=null;
+    setFeedback("budget-feedback","");
+  }
+  function changeMonth(m){
+    try{
+      C.month(m);
+      if(m===reporting)return;
+      const unsaved=(!$("budget-form").hidden||!$("transaction-form").hidden);
+      if(unsaved&&!window.confirm("Change the month and discard your open, unsaved forms?")){
+        $("month").value=reporting;
+        return;
+      }
+      closeBudget();
+      closeTransaction();
+      reporting=m;
+      pageSize=40;
+      render();
+    }catch(e){
+      $("month").value=reporting;
+      setFeedback("data-feedback",e.message);
+    }
+  }
+  $("month").addEventListener("change",()=>changeMonth($("month").value));
+  $("prev-month").onclick=()=>changeMonth(C.nextMonth(reporting,-1));
+  $("next-month").onclick=()=>changeMonth(C.nextMonth(reporting,1));
+  $("quick-add").onclick=()=>$("show-transaction").click();
+  $("today").onclick=()=>changeMonth(C.localDate().slice(0,7));
+  $("show-transaction").onclick=()=>{
+    if(!$("transaction-form").hidden){
+      $("transaction-form").scrollIntoView({block:"nearest"});
+      return;
+    }
+    openTransaction();
+  };
+  $("cancel-transaction").onclick=closeTransaction;
+  $("tx-type").onchange=renderDatalists;
+  $("transaction-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    setFeedback("tx-feedback","");
+    if(!editable())return;
+    try{
+      const t=C.tx({id:editing||C.id(),type:$("tx-type").value,date:$("tx-date").value,category:$("tx-category").value,description:$("tx-description").value,notes:$("tx-notes").value,amountMinor:C.minor($("tx-amount").value)});
+      if(editing&&!state.transactions.some(x=>x.id===editing))throw Error("The transaction no longer exists. Reload before editing.");
+      if(reporting!==t.date.slice(0,7)&&!$("budget-form").hidden&&!window.confirm("Saving in another month will close your unsaved budget form. Continue?"))return;
+      const next=editing?state.transactions.map(x=>x.id===editing?t:x):[...state.transactions,t];
+      if(save({...state,transactions:next},"tx-feedback")){
+        closeTransaction();
+        if(reporting!==t.date.slice(0,7))closeBudget();
+        reporting=t.date.slice(0,7);
+        $("search").value="";
+        $("filter-type").value="";
+        $("filter-category").value="";
+        render();
+        setFeedback("transaction-status","Transaction saved.",true);
+        $("show-transaction").focus();
+      }
+    }
+     catch(e){
+      setFeedback("tx-feedback",e.message);
+    }
+  });
+  $("show-budget").onclick=()=>{
+    if(!$("budget-form").hidden){
+      $("budget-form").scrollIntoView({block:"nearest"});
+      return;
+    }
+    openBudget();
+  };
+  $("cancel-budget").onclick=closeBudget;
+  $("budget-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    setFeedback("budget-feedback","");
+    if(!editable())return;
+    try{
+      const b=C.budget({month:reporting,category:$("budget-category").value,amountMinor:C.minor($("budget-amount").value)}),key=C.budgetKey(b);
+      const existing=state.budgets.find(x=>C.budgetKey(x)===key);
+      const apply=()=>{
+        const budgets=state.budgets.filter(x=>C.budgetKey(x)!==key).concat(b);
+        if(save({...state,budgets},"budget-feedback")){
+          closeBudget();
+          setFeedback("budget-status","Budget saved.",true);
+          $("show-budget").focus();
+        }
+      };
+      if(existing&&!budgetEditing)openConfirm("Replace existing budget?","A budget for "+b.category+" already exists in "+monthName(reporting)+". Replace its limit?",apply,{label:"Replace"});else apply();
+    }
+     catch(e){
+      setFeedback("budget-feedback",e.message);
+    }
+  });
+  for(const id of ["search","filter-type","filter-category","sort"])$(id).addEventListener(id==="search"?"input":"change",renderTransactions);
+  $("more").onclick=()=>{
+    pageSize+=40;
+    renderTransactions();
+  };
+  $("clear-filters").onclick=()=>{
+    $("search").value="";
+    $("filter-type").value="";
+    $("filter-category").value="";
+    $("sort").value="newest";
+    renderTransactions();
+  };
+  $("currency").addEventListener("change",()=>{
+    const value=$("currency").value;
+    if(!save({...state,currency:value}))setCurrency();else setFeedback("data-feedback","Currency label saved. Amounts have not been converted.",true);
+  });
+  $("csv-export").onclick=()=>{
+    if(!editable())return;
+    try{
+      download(C.csvText(state,reporting),"text/csv;charset=utf-8","expenses-"+reporting+".csv");
+      setFeedback("data-feedback","CSV download started.",true);
+    }catch(e){
+      setFeedback("data-feedback","CSV export failed: "+e.message);
+    }
+  };
+  $("json-export").onclick=downloadBackup;
+  $("raw-backup").onclick=downloadRaw;
+  $("raw-export").onclick=downloadRaw;
+  $("retry-storage").onclick=()=>location.reload();
+  $("previous").onclick=()=>{
+    try{
+      const prior=C.previous(loaded.raw);
+      if(!prior||stale)throw Error("Reload the tracker to check for a previous backup.");
+      download(JSON.stringify(C.backup(prior),null,2),"application/json","smart-expense-tracker-before-restore-"+C.localDate()+".json");
+      setFeedback("data-feedback","To undo the restore, choose the downloaded pre-restore file and confirm.",true);
+    }catch(e){
+      setFeedback("data-feedback",e.message);
+    }
+  };
+  $("restore-button").onclick=()=>{
+    $("restore-file").click();
+  };
+  function readFile(file){
+    return new Promise((resolve,reject)=>{
+      const r=new FileReader();
+      r.onload=()=>resolve(r.result);
+      r.onerror=()=>reject(Error("Unable to read this file."));
+      r.onabort=()=>reject(Error("File read was cancelled."));
+      r.readAsText(file);
+    });
+  }
+  $("restore-file").addEventListener("change",async e=>{
+    const file=e.target.files[0];
+    e.target.value="";
+    if(!file||stale)return;
+    const token=++importToken;
+    restoring=true;
+    updateControls();
+    setFeedback("data-feedback","Validating backup…");
+    try{
+      if(file.size>C.MAX_FILE)throw Error("Backup is larger than the 25 MB limit.");
+      const content=await readFile(file);
+      if(token!==importToken||stale)return;
+      let decoded;
+      try{
+        decoded=JSON.parse(content.replace(/^\ufeff/,""));
+      }catch{
+        throw Error("The selected file is not valid JSON.");
+      }
+      const next=C.decodeBackup(decoded);
+      const months=[...new Set([...next.transactions.map(t=>t.date.slice(0,7)),...next.budgets.map(b=>b.month)])].sort();
+      const range=months.length?months[0]+" to "+months[months.length-1]:"EMPTY BACKUP — this clears all active entries";
+      setFeedback("data-feedback","Backup validated. Confirm replacement or cancel.");
+      openConfirm("Restore full backup?","This replaces the active transactions, budgets and currency for every month and discards open forms. Download your current backup first. Restoring also replaces any earlier undo copy. Original legacy keys will remain untouched.",()=>{
+        if(save(next,"data-feedback",{restore:true})){
+          closeBudget();
+          closeTransaction();
+          if(months.length&&!months.includes(reporting))reporting=months[months.length-1];
+          $("search").value="";
+          $("filter-type").value="";
+          $("filter-category").value="";
+          render();
+          setFeedback("data-feedback","Backup restored successfully: "+plural(next.transactions.length,"transaction")+", "+plural(next.budgets.length,"budget")+".",true);
+        }
+      }, {label:"Restore backup",danger:true,backup:true,preview:range+". Backup: "+plural(next.transactions.length,"transaction")+" · "+plural(next.budgets.length,"budget")+" · "+(next.currency||"No currency symbol")+". Current: "+(loaded.mode==="blocked"?"unreadable data (recovery file recommended)":plural(state.transactions.length,"transaction")+" · "+plural(state.budgets.length,"budget"))});
+    }catch(err){
+      setFeedback("data-feedback","Restore failed: "+err.message+" Existing data was not changed.");
+    }
+     finally{
+      if(token===importToken){
+        restoring=false;
+        updateControls();
+      }
+    }
+  });
+  window.addEventListener("storage",e=>{
+    if(e.key===null||[C.KEY,C.LEGACY_TX,C.LEGACY_BUDGET].includes(e.key)){
+      stale=true;
+      if($("confirm-dialog").open)$("confirm-dialog").close();
+      refreshNotice();
+      render();
+    }
+  });
+  refreshNotice();
+  render();
+})();
 </script>
 </body>
 </html>

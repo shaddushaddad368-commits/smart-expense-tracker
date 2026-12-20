@@ -1,0 +1,25 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+# Local test artifacts
+node_modules/
+coverage/
+test-results/
+playwright-report/
+*.log
+# Never commit private user exports or local secrets
+smart-expense-tracker-backup-*.json
+smart-expense-tracker-recovery-*.json
+expense-tracker-backup*.json
+expenses-*.csv
+.env
+.env.*
+!.env.example
+
+smart-expense-tracker-before-restore-*.json
+smart-expense-tracker*.zip
+tracker.zip
